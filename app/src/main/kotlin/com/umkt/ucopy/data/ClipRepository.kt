@@ -89,7 +89,11 @@ class ClipRepository(private val context: Context) {
     suspend fun update(updatedItem: Clip) = withContext(Dispatchers.IO) {
         val current = dao.getById(updatedItem.id)
         if (current != null) {
+<<<<<<< HEAD
             dao.update(updatedItem)
+=======
+            dao.update(updatedItem.copy(timestamp = System.currentTimeMillis()))
+>>>>>>> refs/remotes/origin/main
         }
     }
 

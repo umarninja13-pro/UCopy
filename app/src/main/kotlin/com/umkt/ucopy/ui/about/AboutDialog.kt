@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+<<<<<<< HEAD
 import com.umkt.ucopy.BuildConfig
 import com.umkt.ucopy.R
 import androidx.activity.compose.BackHandler
@@ -31,6 +32,19 @@ fun AboutDialog(onDismiss: () -> Unit) {
         try {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: BuildConfig.VERSION_NAME
         } catch (_: Exception) { BuildConfig.VERSION_NAME }
+=======
+import com.umkt.ucopy.R
+import androidx.activity.compose.BackHandler
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AboutDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val versionName = remember {
+        try {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.1.0"
+        } catch (_: Exception) { "1.1.0" }
+>>>>>>> refs/remotes/origin/main
     }
     val uriHandler = LocalUriHandler.current
     var selectedTab by remember { mutableStateOf(0) }

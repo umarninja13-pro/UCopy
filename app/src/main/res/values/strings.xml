@@ -458,6 +458,7 @@
     <string name="shortcut_trash_long">Open Trash</string>
     <string name="shortcut_new_note_short">New Note</string>
     <string name="shortcut_new_note_long">Create New Note</string>
+<<<<<<< HEAD
     <string name="whats_new_title">What\'s New in 1.3.0</string>
     <string name="whats_new_body">NEW\n\u2022 Paste button above the + button: one tap turns whatever you copied into a note, and the title is picked from the first line automatically\n\nIMPROVED\n\u2022 Smoother animations: cards press down when touched, notes open and close with a soft transition, menu buttons respond to touch, and Notebook and List cards slide into place when the list changes\n\u2022 Saving a note you only read no longer does any work\n\nFIXED\n\u2022 Opening a note just to read it no longer changes its date and time; the date now changes only when you really edit the note\n\u2022 Pinning a note, or renaming or deleting a label, no longer changes the dates of your notes\n• Pasting the same text again no longer creates a duplicate note; you get an Already saved message instead\n• Paste messages now appear at the top of the screen, clear of the buttons and system messages\n• The recycle bin now stays in sync between the app and the Trash shortcut\n• Lighter home screen, and the correct version is shown in About and crash reports</string>
     <string name="whats_new_dismiss">Got it</string>
@@ -468,4 +469,12 @@
     <string name="paste_empty">Clipboard is empty</string>
     <string name="paste_saved">Note created: %1$s</string>
     <string name="paste_duplicate">Already saved: %1$s</string>
+=======
+    <string name="whats_new_title">What\'s New in 1.2.0</string>
+    <string name="whats_new_body">NEW\n\u2022 Notes auto-save while you type, and instantly when you leave the app or the screen turns off\n\u2022 Edit / Done button to switch between read mode and edit mode\n\u2022 Read mode: new text selection with drag handles, Copy / Select all / Select paragraph / Share, and smooth auto-scroll while selecting\n\u2022 Edit mode: new text editor with smoother cursor and selection scrolling\n\u2022 Grid and view styles (Compact, Comfortable, Detailed, Grid) now work in every design\n\u2022 Share or open .md, .html, .txt, .csv, .json, .xml and .zip files from other apps to import them into U Copy\n\nIMPROVED\n\u2022 Modern typography and a rounded Undo / Redo bar\n\u2022 Lists and notes now flow behind the transparent navigation bar, and the last note scrolls above the + button\n\u2022 Faster typing in large notes, saving, search and label loading\n\u2022 Lighter clipboard service\n\nFIXED\n\u2022 Swiping a short note no longer starts text selection\n\u2022 Copy and Share now use your latest edits; to-do lists copy as checkbox lines\n\u2022 Pinning a brand-new note works, and auto-save never creates duplicates\n\u2022 Tapping a notification or widget no longer closes the note you are editing\n\u2022 Selection is no longer lost while scrolling\n\u2022 Solid strip at the bottom of the screen removed</string>
+    <string name="whats_new_dismiss">Got it</string>
+    <string name="shortcut_todo_short">New To-Do</string>
+    <string name="shortcut_todo_long">Create New To-Do List</string>
+    <string name="select_paragraph">Select paragraph</string>
+>>>>>>> refs/remotes/origin/main
 </resources>

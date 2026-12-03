@@ -58,6 +58,7 @@ import com.umkt.ucopy.ui.service.ClipboardListenerService
 import com.umkt.ucopy.ui.service.ListenerSetupDialog
 import com.umkt.ucopy.ui.state.ClipViewModel
 import com.umkt.ucopy.ui.fab.FloatingActionMenu
+<<<<<<< HEAD
 import com.umkt.ucopy.ui.fab.rememberPasteAction
 import com.umkt.ucopy.ui.editor.AddEditDialog
 import com.umkt.ucopy.ui.label.LabelEditScreen
@@ -422,6 +423,367 @@ fun HomeScreen(
         onQuickNote = { showAddEdit = true },
         onPasteNote = paste.onPaste,
         pasteHost = paste.host,
+=======
+import com.umkt.ucopy.ui.editor.AddEditDialog
+import com.umkt.ucopy.ui.label.LabelEditScreen
+import com.umkt.ucopy.ui.search.SearchScreen
+import com.umkt.ucopy.ui.trash.RecycleBinScreen
+import com.umkt.ucopy.ui.sheet.ExportBottomSheet
+import com.umkt.ucopy.ui.sheet.NewClipDialog
+import com.umkt.ucopy.ui.backup.BackupRestoreDialog
+import com.umkt.ucopy.ui.state.SortOption
+import com.umkt.ucopy.ui.ThemeDialog
+import com.umkt.ucopy.ui.shareItem
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    viewModel: ClipViewModel,
+    themeMode: ThemeMode,
+    dynamicColorEnabled: Boolean,
+    onThemeChange: (ThemeMode) -> Unit,
+    onThemeConfigSaved: () -> Unit = {},
+    onDynamicColorToggle: (Boolean) -> Unit,
+    designMode: com.umkt.ucopy.ui.design.DesignMode,
+    onDesignChange: (com.umkt.ucopy.ui.design.DesignMode) -> Unit,
+    actionPrefs: com.umkt.ucopy.ui.design.ActionPreferences,
+    onActionPrefsChange: (com.umkt.ucopy.ui.design.ActionPreferences) -> Unit,
+    clipToOpen: Clip? = null,
+    onClipOpened: () -> Unit = {},
+    sharedItemToOpen: Clip? = null,
+    onSharedItemOpened: () -> Unit = {},
+    pendingImportUris: List<Uri> = emptyList(),
+    onPendingImportHandled: () -> Unit = {}
+) {
+    val state by viewModel.uiState.collectAsState()
+    val viewDensity by viewModel.viewDensity.collectAsState()
+    val categories by viewModel.categories.collectAsState()
+    val deletedItems by viewModel.deletedItems.collectAsState()
+    val autoDeleteDays by viewModel.autoDeleteDays.collectAsState()
+    val filteredDeletedItems = remember(deletedItems, autoDeleteDays) { viewModel.getFilteredDeletedItems() }
+    val isImporting by viewModel.isImporting.collectAsState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val json = Json { ignoreUnknownKeys = true }
+
+    val autoBackupEnabled by viewModel.autoBackupEnabled.collectAsState()
+    val autoBackupFileUri by viewModel.autoBackupFileUri.collectAsState()
+    val autoBackupFileName by viewModel.autoBackupFileName.collectAsState()
+
+    var showAddEdit by remember { mutableStateOf(false) }
+    var editingItem by remember { mutableStateOf<Clip?>(null) }
+    var searchQuery by remember { mutableStateOf("") }
+    var isSearchActive by remember { mutableStateOf(false) }
+    var showSearchScreen by remember { mutableStateOf(false) }
+    var showAbout by remember { mutableStateOf(false) }
+    var selectedItem by remember { mutableStateOf<Clip?>(clipToOpen) }
+    var showRecycleBin by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
+    var showBackupDialog by remember { mutableStateOf(false) }
+    var showImportDialog by remember { mutableStateOf(false) }
+    var showDesignSelector by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    var showLabelEditScreen by remember { mutableStateOf(false) }
+    var startLabelInCreateMode by remember { mutableStateOf(false) }
+    
+    var showSortSheet by remember { mutableStateOf(false) }
+    var showExportSheet by remember { mutableStateOf(false) }
+    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
+    var showListenerSetupDialog by remember { mutableStateOf(false) }
+    var newClipText by remember { mutableStateOf<String?>(null) }
+    var showNewClipDialog by remember { mutableStateOf(false) }
+    var showViewSheet by remember { mutableStateOf(false) }
+
+    var setRestoredFileAsAutoBackup by remember { mutableStateOf(false) }
+    var isRefreshing by remember { mutableStateOf(false) }
+
+    val multiSelect = remember { MultiSelectState() }
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scopeDrawer = rememberCoroutineScope()
+
+    val prefs = UserPreferences(context)
+    val smartImportState = remember { mutableStateOf(prefs.getBoolean("smart_import_enabled", false)) }
+
+    var isClipboardListenerRunning by remember {
+        mutableStateOf(prefs.getBoolean("clipboard_listener", false))
+    }
+
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME ||
+                event == androidx.lifecycle.Lifecycle.Event.ON_START) {
+                val running = prefs.getBoolean("clipboard_listener", false)
+                if (isClipboardListenerRunning != running) {
+                    isClipboardListenerRunning = running
+                }
+                viewModel.onAppResumed()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+
+
+    var isChangingLocation by remember { mutableStateOf(false) }
+
+    var showLargeImportWarning by remember { mutableStateOf(false) }
+    var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
+
+    LaunchedEffect(clipToOpen) {
+        if (clipToOpen != null) {
+            selectedItem = clipToOpen
+            onClipOpened()
+        }
+    }
+
+    LaunchedEffect(sharedItemToOpen) {
+        if (sharedItemToOpen != null) {
+            selectedItem = sharedItemToOpen
+            onSharedItemOpened()
+        }
+    }
+
+    LaunchedEffect(pendingImportUris) {
+        if (pendingImportUris.isNotEmpty()) {
+            val uris = pendingImportUris
+            onPendingImportHandled()
+            uris.forEach { uri ->
+                viewModel.importItems(context, uri, mergeSingle = !smartImportState.value) { message ->
+                    scope.launch { snackbarHostState.showSnackbar(message) }
+                }
+            }
+        }
+    }
+
+    val onRefresh = {
+        isRefreshing = true
+        viewModel.loadItems()
+    }
+
+    LaunchedEffect(state.isLoading, isRefreshing) {
+        if (!state.isLoading && isRefreshing) {
+            isRefreshing = false
+        }
+    }
+
+    rememberClipboardReceiver(
+        context = context,
+        viewModel = viewModel,
+        prefs = prefs,
+        onListenerStateChange = { isClipboardListenerRunning = it },
+        onNewClipDetected = { text ->
+            newClipText = text
+            showNewClipDialog = true
+        }
+    )
+
+    val requestPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            ClipboardListenerService.start(context)
+            isClipboardListenerRunning = true
+            prefs.putBoolean("clipboard_listener", true)
+        } else {
+            scope.launch {
+                snackbarHostState.showSnackbar(context.getString(R.string.msg_permission_required_notifications))
+            }
+        }
+    }
+
+    fun getItemsToExport(): List<Clip> {
+        return if (multiSelect.isActive && multiSelect.selectedIds.isNotEmpty()) {
+            multiSelect.getSelectedItems(state.items)
+        } else {
+            state.items
+        }
+    }
+
+    val launchers = rememberHomeFileLaunchers(
+        context = context,
+        viewModel = viewModel,
+        snackbarHostState = snackbarHostState,
+        multiSelect = multiSelect,
+        prefs = prefs,
+        setRestoredFileAsAutoBackup = setRestoredFileAsAutoBackup,
+        onThemeChange = onThemeChange,
+        setIsClipboardListenerRunning = { isClipboardListenerRunning = it },
+        setShowLargeImportWarning = { showLargeImportWarning = it },
+        setPendingImportUri = { pendingImportUri = it },
+        isChangingLocation = isChangingLocation,
+        setIsChangingLocation = { isChangingLocation = it },
+        getItemsToExport = { getItemsToExport() },
+        isClipboardListenerRunning = isClipboardListenerRunning,
+        smartImportState = smartImportState
+    )
+
+    LaunchedEffect(state.snackbarMessage) {
+        state.snackbarMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearSnackbar()
+        }
+    }
+
+    fun deleteSelected() {
+        val ids = multiSelect.selectedIds.toList()
+        if (ids.isNotEmpty()) {
+            viewModel.deleteSelected(ids)
+            scope.launch {
+                snackbarHostState.showSnackbar(context.getString(R.string.msg_items_deleted, ids.size))
+            }
+            multiSelect.exitSelectionMode()
+        }
+    }
+
+    fun shareSelected() {
+        val selectedItems = multiSelect.getSelectedItems(state.items)
+        if (selectedItems.isNotEmpty()) {
+            val combinedText = selectedItems.joinToString("\n\n---\n\n") { it.content }
+            viewModel.shareText(context, combinedText)
+            scope.launch {
+                snackbarHostState.showSnackbar(context.getString(R.string.msg_shared_items, selectedItems.size))
+            }
+            multiSelect.exitSelectionMode()
+        }
+    }
+
+    val allSelected = state.items.isNotEmpty() && state.items.all { multiSelect.isSelected(it.id) }
+    val filteredCount = state.items.size
+
+    BackHandler(enabled = multiSelect.isActive) {
+        multiSelect.exitSelectionMode()
+    }
+
+    if (isImporting) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.importing)) },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(stringResource(R.string.importing_wait))
+                }
+            },
+            confirmButton = {},
+            dismissButton = {}
+        )
+    }
+
+    HomeScaffoldLayout(
+        drawerState = drawerState,
+        scopeDrawer = scopeDrawer,
+        viewModel = viewModel,
+        categories = categories,
+        viewDensity = viewDensity,
+        state = state,
+        isClipboardListenerRunning = isClipboardListenerRunning,
+        deletedItemsCount = filteredDeletedItems.size,
+        onThemeClick = { showThemeDialog = true },
+        onRecycleBinClick = { showRecycleBin = true },
+        onAboutClick = { showAbout = true },
+        onListenerClick = {
+            if (isClipboardListenerRunning) {
+                ClipboardListenerService.stop(context)
+                isClipboardListenerRunning = false
+                prefs.putBoolean("clipboard_listener", false)
+            } else {
+                if (prefs.getBoolean("listener_setup_completed", false)) {
+                    ClipboardListenerService.start(context)
+                    isClipboardListenerRunning = true
+                    prefs.putBoolean("clipboard_listener", true)
+                } else {
+                    showListenerSetupDialog = true
+                }
+            }
+        },
+        onBackupRestoreClick = { showBackupDialog = true },
+        onImportClick = { showImportDialog = true },
+        onDesignClick = { showDesignSelector = true },
+        onLanguageClick = { showLanguageDialog = true },
+        onEditLabelsClick = { startLabelInCreateMode = false; showLabelEditScreen = true },
+        onCreateLabelClick = { startLabelInCreateMode = true; showLabelEditScreen = true },
+        snackbarHostState = snackbarHostState,
+        multiSelect = multiSelect,
+        isSearchActive = isSearchActive,
+        searchQuery = searchQuery,
+        onSearchQueryChange = { query ->
+            searchQuery = query
+            viewModel.search(query)
+        },
+        onSearchClear = {
+            searchQuery = ""
+            viewModel.search("")
+        },
+        onSearchToggle = {
+            searchQuery = ""
+            viewModel.search("")
+            viewModel.setCategory(null)
+            showSearchScreen = true
+        },
+        allSelected = allSelected,
+        onSelectAll = {
+            if (allSelected) {
+                multiSelect.clearSelection()
+            } else {
+                multiSelect.selectAll(state.items.map { it.id })
+            }
+        },
+        onShareSelected = { shareSelected() },
+        onDeleteSelected = { showDeleteConfirmDialog = true },
+        onExportClick = { showExportSheet = true },
+        onCancelSelection = { multiSelect.exitSelectionMode() },
+        onSortClick = { showSortSheet = true },
+        onViewToggle = {
+            val nextDensity = when (viewDensity) {
+                ViewDensity.COMFORTABLE -> ViewDensity.GRID
+                ViewDensity.GRID -> ViewDensity.COMPACT
+                ViewDensity.COMPACT -> ViewDensity.DETAILED
+                ViewDensity.DETAILED -> ViewDensity.COMFORTABLE
+            }
+            viewModel.setViewDensity(nextDensity)
+        },
+        onViewLongClick = { showViewSheet = true },
+        filteredCount = filteredCount,
+        themeMode = themeMode,
+        onCategoryClick = { category ->
+            if (category.isNullOrEmpty()) {
+                viewModel.setCategory(null)
+            } else {
+                viewModel.setCategory(category)
+            }
+        },
+        onCopy = { viewModel.copyToClipboard(it) },
+        onShare = { shareItem(context, it) },
+        onEdit = { item ->
+            editingItem = item
+            showAddEdit = true
+        },
+        onDelete = { id ->
+            viewModel.deleteItem(id)
+            scope.launch {
+                snackbarHostState.showSnackbar(context.getString(R.string.msg_item_deleted))
+            }
+        },
+        onCardClick = { item -> selectedItem = item },
+        onPinToggle = { viewModel.togglePin(it) },
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        selectedItem = selectedItem,
+        onBlankNote = {
+            val newItem = Clip(
+                id = "",
+                title = "",
+                content = "",
+                timestamp = System.currentTimeMillis()
+            )
+            selectedItem = newItem
+        },
+        onQuickNote = { showAddEdit = true },
+>>>>>>> refs/remotes/origin/main
         onTodoList = {
             val newItem = Clip(
                 id = "",

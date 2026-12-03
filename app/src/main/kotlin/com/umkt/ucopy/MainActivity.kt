@@ -335,8 +335,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun getAppVersion(): String {
         return try {
+<<<<<<< HEAD
             packageManager.getPackageInfo(packageName, 0).versionName ?: "1.3.0"
         } catch (_: Exception) { "1.3.0" }
+=======
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.2.0"
+        } catch (_: Exception) { "1.2.0" }
+>>>>>>> refs/remotes/origin/main
     }
 
     override fun onResume() {

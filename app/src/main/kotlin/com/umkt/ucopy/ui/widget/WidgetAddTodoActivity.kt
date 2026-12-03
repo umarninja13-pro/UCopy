@@ -69,7 +69,11 @@ class WidgetAddTodoActivity : ComponentActivity() {
                             val note = notes.find { it.id == noteId }
                             if (note != null) {
                                 val newTodo = Task(id = UUID.randomUUID().toString(), title = taskText)
+<<<<<<< HEAD
                                 repo.update(note.copy(todoItems = note.todoItems + newTodo, timestamp = System.currentTimeMillis()))
+=======
+                                repo.update(note.copy(todoItems = note.todoItems + newTodo))
+>>>>>>> refs/remotes/origin/main
                                 
                                 val manager = AppWidgetManager.getInstance(this@WidgetAddTodoActivity)
                                 NoteWidgetProvider.updateWidget(this@WidgetAddTodoActivity, manager, appWidgetId)

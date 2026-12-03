@@ -10,4 +10,7 @@ Features:
 - Recycle Bin (Trash) to recover deleted notes
 - Quick App Shortcuts for notes and to-dos
 - Pin important notes to the top
+<<<<<<< HEAD
 - One-tap Paste button that turns your clipboard into a note
+=======
+>>>>>>> refs/remotes/origin/main

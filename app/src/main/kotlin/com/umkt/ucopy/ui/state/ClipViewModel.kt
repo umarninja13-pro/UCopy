@@ -174,6 +174,7 @@ class ClipViewModel(application: Application) : AndroidViewModel(application) {
                 applyFilterAndSort()
                 loadLabels()
                 updateWidgets()
+<<<<<<< HEAD
                 syncRecycleBin()
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
@@ -765,6 +766,543 @@ class ClipViewModel(application: Application) : AndroidViewModel(application) {
             _deletedItems.value = toKeep
             saveRecycleBin()
             purgeFromTrash(toRemove.map { it.item.id })
+=======
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    hasCompletedInitialLoad = true,
+                    snackbarMessage = getApplication<Application>().getString(R.string.msg_load_failed, e.message ?: "")
+                )
+            }
+        }
+    }
+
+    private fun saveRecycleBin() {
+        try {
+            val file = java.io.File(getApplication<Application>().filesDir, "recycle_bin.json")
+            file.writeText(json.encodeToString(_deletedItems.value))
+        } catch (_: Exception) { }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun updateWidgets() {
+        val context = getApplication<Application>()
+        val manager = AppWidgetManager.getInstance(context)
+        val ids = manager.getAppWidgetIds(ComponentName(context, NoteWidgetProvider::class.java))
+        if (ids.isNotEmpty()) {
+            val intent = android.content.Intent(context, NoteWidgetProvider::class.java).apply {
+                action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+            }
+            context.sendBroadcast(intent)
+            // Force the list inside the widget to reload
+            for (id in ids) {
+                manager.notifyAppWidgetViewDataChanged(intArrayOf(id), com.umkt.ucopy.R.id.widget_list)
+            }
+        }
+    }
+
+    fun loadLabels() {
+        viewModelScope.launch {
+            val fromNotes = repository.getAllCategories()
+            val combined = (fromNotes + customLabelsFlow.value).distinct().sorted()
+            _categories.value = combined
+        }
+    }
+    
+    fun addLabel(name: String) {
+        if (name.isBlank()) return
+        val updated = customLabelsFlow.value + name.trim()
+        customLabelsFlow.value = updated
+        prefs.putStringSet("custom_labels", updated)
+        loadLabels()
+    }
+
+    fun renameLabel(oldName: String, newName: String) {
+        viewModelScope.launch {
+            val updatedItems = allItems.map { item ->
+                if (item.category?.split(", ")?.contains(oldName) == true) {
+                    val newList = item.category.split(", ").map { if (it == oldName) newName else it }.distinct()
+                    item.copy(category = newList.joinToString(", "))
+                } else item
+            }
+            updatedItems.forEach { repository.update(it) }
+            allItems = updatedItems
+            
+            // Update prefs for custom labels
+            val updatedLabels = customLabelsFlow.value.map { if (it == oldName) newName.trim() else it }.toSet()
+            customLabelsFlow.value = updatedLabels
+            prefs.putStringSet("custom_labels", updatedLabels)
+            
+            loadLabels()
+            applyFilterAndSort()
+            performAutoBackup()
+        }
+    }
+
+    fun deleteLabel(name: String) {
+        viewModelScope.launch {
+            val updatedItems = allItems.map { item ->
+                if (item.category?.split(", ")?.contains(name) == true) {
+                    val newList = item.category.split(", ").filter { it != name }
+                    item.copy(category = if (newList.isEmpty()) null else newList.joinToString(", "))
+                } else item
+            }
+            updatedItems.forEach { repository.update(it) }
+            allItems = updatedItems
+            
+            // Update prefs to remove custom label
+            val updatedLabels = customLabelsFlow.value - name
+            customLabelsFlow.value = updatedLabels
+            prefs.putStringSet("custom_labels", updatedLabels)
+            
+            loadLabels()
+            applyFilterAndSort()
+            performAutoBackup()
+        }
+    }
+
+    private var searchJob: kotlinx.coroutines.Job? = null
+
+    fun search(query: String) {
+        _uiState.value = _uiState.value.copy(searchQuery = query)
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(120)
+            applyFilterAndSort()
+        }
+    }
+
+    fun setCategory(category: String?) {
+        _uiState.value = _uiState.value.copy(selectedCategory = category)
+        applyFilterAndSort()
+    }
+
+
+    fun setSortOption(option: SortOption) {
+        _uiState.value = _uiState.value.copy(sortOption = option)
+        prefs.putString("sort_option", option.name)
+        applyFilterAndSort()
+        performAutoBackup()
+    }
+
+    fun toggleFavoritesFilter() {
+    }
+
+    private fun applyFilterAndSort() {
+        val q = _uiState.value.searchQuery.trim().lowercase()
+        val category = _uiState.value.selectedCategory
+
+        var filtered = allItems
+
+        if (q.isNotEmpty()) {
+            val regex = try {
+                Regex(Regex.escape(q), RegexOption.IGNORE_CASE)
+            } catch (e: Exception) {
+                null
+            }
+            filtered = if (regex != null) {
+                filtered.filter { regex.containsMatchIn(it.title) || regex.containsMatchIn(it.content) }
+            } else {
+                filtered.filter { it.title.contains(q, true) || it.content.contains(q, true) }
+            }
+        }
+
+
+        category?.let { cat ->
+            filtered = filtered.filter { it.category?.split(", ")?.contains(cat) == true }
+        }
+
+
+        val baseSorted = when (_uiState.value.sortOption) {
+            SortOption.NEWEST -> filtered.sortedByDescending { it.timestamp }
+            SortOption.OLDEST -> filtered.sortedBy { it.timestamp }
+            SortOption.AZ -> filtered.sortedBy { it.title.lowercase() }
+            SortOption.ZA -> filtered.sortedByDescending { it.title.lowercase() }
+        }
+        
+        // Stable sort ensures Pinned items stay at the top, while preserving the chosen sort order
+        val sorted = baseSorted.sortedByDescending { it.isPinned }
+
+        _uiState.value = _uiState.value.copy(items = sorted)
+        
+        val snapshot = allItems
+        if (snapshot !== lastCachedItems) {
+            lastCachedItems = snapshot
+            viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    val cached = json.encodeToString(snapshot)
+                    val target = java.io.File(getApplication<Application>().filesDir, "clips_cache.json")
+                    val tmp = java.io.File(getApplication<Application>().filesDir, "clips_cache.json.tmp")
+                    tmp.writeText(cached)
+                    if (!tmp.renameTo(target)) { target.writeText(cached); tmp.delete() }
+                } catch (e: Exception) {}
+            }
+        }
+    }
+
+    fun addOrUpdateItem(
+        title: String,
+        content: String,
+        existingId: String? = null,
+        category: String? = null,
+        todoItems: List<Task> = emptyList(),
+        isTodo: Boolean = false,
+        showSnackbar: Boolean = true
+    ) {
+        viewModelScope.launch {
+            saveMutex.withLock {
+                try {
+                    val now = System.currentTimeMillis()
+                    if (!existingId.isNullOrBlank()) {
+                        val existing = allItems.find { it.id == existingId }
+                        if (existing != null) {
+                            val updated = existing.copy(
+                                title = title,
+                                content = content,
+                                category = category,
+                                todoItems = todoItems,
+                                isTodo = isTodo,
+                                timestamp = now
+                            )
+                            repository.update(updated)
+                            allItems = allItems.map { if (it.id == existingId) updated else it }
+                        } else {
+                            val newItem = Clip(
+                                id = existingId,
+                                title = title,
+                                content = content,
+                                category = category,
+                                todoItems = todoItems,
+                                isTodo = isTodo
+                            )
+                            repository.add(newItem)
+                            allItems = listOf(newItem) + allItems
+                        }
+                    } else {
+                        val item = Clip(
+                            title = title,
+                            content = content,
+                            category = category,
+                            todoItems = todoItems,
+                            isTodo = isTodo
+                        )
+                        repository.add(item)
+                        allItems = listOf(item) + allItems
+                    }
+                    applyFilterAndSort()
+                    loadLabels()
+                    performAutoBackup()
+                    updateWidgets()
+                    if (showSnackbar) {
+                        _uiState.value = _uiState.value.copy(snackbarMessage = getApplication<Application>().getString(R.string.msg_item_saved))
+                    }
+                } catch (e: Exception) {
+                    _uiState.value = _uiState.value.copy(snackbarMessage = getApplication<Application>().getString(R.string.msg_error_generic, e.message ?: ""))
+                }
+            }
+        }
+    }
+
+    fun addItemDirectly(item: Clip) {
+        allItems = listOf(item) + allItems
+        applyFilterAndSort()
+        loadLabels()
+        performAutoBackup()
+    }
+
+    suspend fun clearAllPermanently() {
+        try {
+            val ids = allItems.map { it.id }
+            ids.forEach { id ->
+                repository.delete(id)
+            }
+            allItems = emptyList()
+            applyFilterAndSort()
+            loadLabels()
+            performAutoBackup()
+        } catch (e: Exception) {
+            _uiState.value = _uiState.value.copy(snackbarMessage = getApplication<Application>().getString(R.string.msg_clearing_failed, e.message ?: ""))
+        }
+    }
+
+    suspend fun addAllItems(items: List<Clip>) {
+        try {
+            items.forEach { item ->
+                repository.add(item)
+            }
+            val newIds = items.map { it.id }.toSet()
+            allItems = items + allItems.filter { it.id !in newIds }
+            applyFilterAndSort()
+            loadLabels()
+            performAutoBackup()
+            _uiState.value = _uiState.value.copy(snackbarMessage = getApplication<Application>().getString(R.string.msg_items_added, items.size))
+        } catch (e: Exception) {
+            _uiState.value = _uiState.value.copy(snackbarMessage = getApplication<Application>().getString(R.string.msg_adding_failed, e.message ?: ""))
+        }
+    }
+
+    fun deleteItem(id: String) {
+        viewModelScope.launch {
+            try {
+                val item = allItems.find { it.id == id }
+                item?.let {
+                    val current = _deletedItems.value.toMutableList()
+                    current.add(0, DeletedItem(it))
+                    _deletedItems.value = current
+                    saveRecycleBin()
+                }
+                repository.delete(id)
+                allItems = allItems.filter { it.id != id }
+                applyFilterAndSort()
+                loadLabels()
+                performAutoBackup()
+                updateWidgets()
+                _uiState.value = _uiState.value.copy(snackbarMessage = getApplication<Application>().getString(R.string.msg_item_deleted))
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(snackbarMessage = "Error: ${e.message}")
+            }
+        }
+    }
+
+    fun deleteSelected(ids: List<String>) {
+        viewModelScope.launch {
+            try {
+                ids.forEach { id ->
+                    val item = allItems.find { it.id == id }
+                    item?.let {
+                        val current = _deletedItems.value.toMutableList()
+                        current.add(0, DeletedItem(it))
+                        _deletedItems.value = current
+                    }
+                    repository.delete(id)
+                }
+                saveRecycleBin()
+                allItems = allItems.filter { it.id !in ids }
+                applyFilterAndSort()
+                loadLabels()
+                performAutoBackup()
+                updateWidgets()
+                _uiState.value = _uiState.value.copy(snackbarMessage = getApplication<Application>().getString(R.string.msg_items_deleted, ids.size))
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(snackbarMessage = "Error: ${e.message}")
+            }
+        }
+    }
+
+    fun restoreItem(id: String) {
+        viewModelScope.launch {
+            val current = _deletedItems.value.toMutableList()
+            val deletedItem = current.find { it.item.id == id }
+            deletedItem?.let {
+                try {
+                    repository.add(it.item)
+                    allItems = listOf(it.item) + allItems
+                    current.remove(it)
+                    _deletedItems.value = current
+                    saveRecycleBin()
+                    applyFilterAndSort()
+                    loadLabels()
+                    performAutoBackup()
+                    _uiState.value = _uiState.value.copy(snackbarMessage = getApplication<Application>().getString(R.string.msg_item_restored))
+                } catch (e: Exception) {
+                    _uiState.value = _uiState.value.copy(snackbarMessage = getApplication<Application>().getString(R.string.msg_restore_failed, e.message ?: ""))
+                }
+            }
+        }
+    }
+
+    fun restoreAll() {
+        viewModelScope.launch {
+            val itemsToRestore = _deletedItems.value.map { it.item }
+            if (itemsToRestore.isEmpty()) return@launch
+            try {
+                itemsToRestore.forEach { item ->
+                    repository.add(item)
+                }
+                allItems = itemsToRestore + allItems
+                _deletedItems.value = emptyList()
+                saveRecycleBin()
+                applyFilterAndSort()
+                loadLabels()
+                performAutoBackup()
+                _uiState.value = _uiState.value.copy(snackbarMessage = getApplication<Application>().getString(R.string.msg_items_restored, itemsToRestore.size))
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(snackbarMessage = getApplication<Application>().getString(R.string.msg_restore_all_failed, e.message ?: ""))
+            }
+        }
+    }
+
+    fun clearDeletedItems() {
+        _deletedItems.value = emptyList()
+        saveRecycleBin()
+    }
+
+    fun togglePin(id: String) {
+        viewModelScope.launch {
+            saveMutex.withLock {
+                try {
+                    val item = allItems.find { it.id == id }
+                    item?.let {
+                        val updated = it.copy(isPinned = !it.isPinned)
+                        repository.update(updated)
+                        allItems = allItems.map { c -> if (c.id == id) updated else c }
+                        applyFilterAndSort()
+                        performAutoBackup()
+                    }
+                } catch (e: Exception) {
+                    _uiState.value = _uiState.value.copy(snackbarMessage = "Error: ${e.message}")
+                }
+            }
+        }
+    }
+
+
+    fun copyToClipboard(text: String) {
+        val clipboard = getApplication<Application>().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = ClipData.newPlainText("U Copy", text)
+        clipboard.setPrimaryClip(clip)
+        _uiState.value = _uiState.value.copy(snackbarMessage = getApplication<Application>().getString(R.string.copied_to_clipboard))
+    }
+
+    fun shareText(context: Context, text: String) {
+        val sendIntent = Intent().apply {
+            action = Intent.ACTION_SEND
+            putExtra(Intent.EXTRA_TEXT, text)
+            type = "text/plain"
+        }
+        context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.share_via)))
+    }
+
+    fun clearSnackbar() {
+        _uiState.value = _uiState.value.copy(snackbarMessage = null)
+    }
+
+    fun setViewDensity(density: ViewDensity) {
+        _viewDensity.value = density
+        saveViewDensityPreference()
+        performAutoBackup()
+    }
+
+    private fun loadViewDensityPreference() {
+        val densityName = prefs.getString("view_density", ViewDensity.COMFORTABLE.name)
+        val migrated = when (densityName) {
+            "COZY" -> ViewDensity.COMFORTABLE.name
+            "SPACIOUS" -> ViewDensity.DETAILED.name
+            else -> densityName
+        }
+        _viewDensity.value = try {
+            ViewDensity.valueOf(migrated)
+        } catch (e: IllegalArgumentException) {
+            ViewDensity.COMFORTABLE
+        }
+    }
+
+    private fun saveViewDensityPreference() {
+        prefs.putString("view_density", _viewDensity.value.name)
+    }
+
+    private fun getAutoBackupFileUri(): String? {
+        return prefs.getStringOrNull("auto_backup_file_uri")
+    }
+
+    private fun saveAutoBackupFileUri(uri: String) {
+        prefs.putString("auto_backup_file_uri", uri)
+        _autoBackupFileUri.value = uri
+    }
+
+    private fun takePersistablePermission(uri: Uri) {
+        try {
+            val context = getApplication<Application>()
+            context.contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            )
+        } catch (e: Exception) { }
+    }
+
+    fun setAutoBackupEnabled(enabled: Boolean, fileUri: String? = null, fileName: String? = null) {
+        prefs.putBoolean("auto_backup_enabled", enabled)
+        _autoBackupEnabled.value = enabled
+
+        if (enabled && fileUri != null) {
+            saveAutoBackupFileUri(fileUri)
+            if (fileName != null) {
+                prefs.putString("auto_backup_file_name", fileName)
+                _autoBackupFileName.value = fileName
+            }
+            _autoBackupFileUri.value = fileUri
+            takePersistablePermission(Uri.parse(fileUri))
+            performAutoBackup()
+        }
+    }
+
+    fun setAutoBackupFile(uri: String, fileName: String) {
+        saveAutoBackupFileUri(uri)
+        prefs.putString("auto_backup_file_name", fileName)
+        _autoBackupFileUri.value = uri
+        _autoBackupFileName.value = fileName
+        takePersistablePermission(Uri.parse(uri))
+        if (_autoBackupEnabled.value) {
+            performAutoBackup()
+        }
+    }
+
+    fun hasAutoBackupFile(): Boolean = _autoBackupFileUri.value != null
+
+    fun performAutoBackup() {
+        if (!_autoBackupEnabled.value) return
+        val uriString = getAutoBackupFileUri()
+        if (uriString == null) return
+        
+        // Debounce: Cancel the previous job and wait 2 seconds before saving
+        // This prevents the app from freezing if the user types very fast
+        autoBackupJob?.cancel()
+        autoBackupJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(2000)
+            backupMutex.withLock {
+                try {
+                    val uri = Uri.parse(uriString)
+                    val clips = allItems
+                    BackupHelper.exportBackupAsJson(getApplication(), uri, clips, prefs)
+                } catch (e: Exception) { }
+            }
+        }
+    }
+
+    fun getAutoBackupState(): Boolean = _autoBackupEnabled.value
+
+    fun getAutoBackupFileName(): String = _autoBackupFileName.value
+
+    fun getAllItems(): List<Clip> = allItems
+
+    fun onAppResumed() {
+        cleanOldDeletedItems(_autoDeleteDays.value)
+    }
+
+    fun setAutoDeleteDays(days: Int) {
+        _autoDeleteDays.value = days
+        prefs.putInt("recycle_bin_auto_delete_days", days)
+        
+        // Reset countdown for existing items so they don't get instantly deleted
+        if (days > 0) {
+            val current = _deletedItems.value.map { it.copy(deletedAt = System.currentTimeMillis()) }
+            _deletedItems.value = current
+            saveRecycleBin()
+        }
+        
+        cleanOldDeletedItems(days)
+    }
+
+    fun cleanOldDeletedItems(days: Int) {
+        if (days <= 0) return
+        val cutoff = System.currentTimeMillis() - days * 24L * 60L * 60L * 1000L
+        val current = _deletedItems.value.toMutableList()
+        val (toKeep, toRemove) = current.partition { it.deletedAt >= cutoff }
+        if (toRemove.isNotEmpty()) {
+            _deletedItems.value = toKeep
+            saveRecycleBin()
+>>>>>>> refs/remotes/origin/main
         }
     }
     

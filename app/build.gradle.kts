@@ -17,8 +17,13 @@ android {
         applicationId = "com.umkt.ucopy"
         minSdk = 23
         targetSdk = 37
+<<<<<<< HEAD
         versionCode = 4
         versionName = "1.3.0"
+=======
+        versionCode = 3
+        versionName = "1.2.0"
+>>>>>>> refs/remotes/origin/main
     }
 
     splits {

@@ -67,7 +67,11 @@ class NoteWidgetProvider : AppWidgetProvider() {
                             val updatedTodos = note.todoItems.map { 
                                 if (it.id == todoId) it.copy(isCompleted = !it.isCompleted) else it 
                             }
+<<<<<<< HEAD
                             repo.update(note.copy(todoItems = updatedTodos, timestamp = System.currentTimeMillis()))
+=======
+                            repo.update(note.copy(todoItems = updatedTodos))
+>>>>>>> refs/remotes/origin/main
                             
                             val manager = AppWidgetManager.getInstance(context)
                             updateWidget(context, manager, appWidgetId)

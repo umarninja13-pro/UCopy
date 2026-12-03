@@ -37,6 +37,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.runtime.rememberUpdatedState
+<<<<<<< HEAD
 import com.umkt.ucopy.ui.common.pressScale
 
 @Composable
@@ -83,6 +84,51 @@ internal fun StickyMenuButton(
 ) {
     Surface(
         modifier = Modifier.pressScale(0.95f),
+=======
+
+@Composable
+internal fun KeepStyleMenuButton(
+    icon: ImageVector,
+    text: String,
+    onClick: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .clickable(onClick = onClick)
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(
+                text = text,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+@Composable
+internal fun StickyMenuButton(
+    icon: ImageVector,
+    text: String,
+    bgColor: Color,
+    onClick: () -> Unit
+) {
+    Surface(
+>>>>>>> refs/remotes/origin/main
         shape = RoundedCornerShape(12.dp),
         color = bgColor,
         shadowElevation = 4.dp

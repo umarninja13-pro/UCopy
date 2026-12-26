@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/todo_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="40dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+    <ImageView
+        android:id="@+id/todo_checkbox"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:src="@drawable/ic_todo_unchecked"
+        android:contentDescription="@null" />
+    <TextView
+        android:id="@+id/todo_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:textColor="#94A3B8"
+        android:textSize="15sp"
+        android:maxLines="2"
+        android:ellipsize="end"
+        tools:text="Task" />
+</LinearLayout>

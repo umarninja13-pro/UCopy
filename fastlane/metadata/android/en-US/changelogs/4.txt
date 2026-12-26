@@ -1,0 +1,14 @@
+U Copy v1.3.0 - One-Tap Paste
+
+NEW
+- Paste button above the + button: one tap turns your clipboard into a note, title picked from the first line
+
+IMPROVED
+- Smoother animations: cards press on touch, notes open and close softly, menu buttons respond to touch
+
+FIXED
+- Opening a note just to read it no longer changes its date and time
+- Pinning a note or renaming a label no longer changes note dates
+- Pasting the same text again no longer creates a duplicate note
+- Paste messages now show at the top of the screen
+- Recycle bin stays in sync with the Trash shortcut

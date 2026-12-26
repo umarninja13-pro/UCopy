@@ -1,0 +1,12 @@
+U Copy 2.0 - The Expressive update
+
+NEW
+- Scan text from images (English, Hindi, Urdu, Arabic)
+- Private Vault, encrypted storage, real tables, code colours, math formulas
+- Insert menu, Edit/Preview on every note, faster search
+- Material 3 Expressive look and new logo
+
+FIXED
+- Tables and HTML notes not showing
+- Glitch when opening big notes
+- Keyboard popping up after adding images

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="clips_cache.json" />
+        <exclude domain="file" path="clips_cache.json.tmp" />
+        <exclude domain="file" path="recycle_bin.json" />
+        <exclude domain="sharedpref" path="ucopy_db_key.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="clips_cache.json" />
+        <exclude domain="file" path="clips_cache.json.tmp" />
+        <exclude domain="file" path="recycle_bin.json" />
+        <exclude domain="sharedpref" path="ucopy_db_key.xml" />
+    </device-transfer>
+</data-extraction-rules>

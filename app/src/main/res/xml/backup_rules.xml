@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="database" path="." />
+    <exclude domain="file" path="clips_cache.json" />
+    <exclude domain="file" path="clips_cache.json.tmp" />
+    <exclude domain="file" path="recycle_bin.json" />
+    <exclude domain="sharedpref" path="ucopy_db_key.xml" />
+</full-backup-content>

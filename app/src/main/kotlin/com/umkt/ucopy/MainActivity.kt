@@ -153,6 +153,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         enableEdgeToEdge()
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
+        }
 
         setContent {
             var selectedThemeMode by remember { mutableStateOf(initialTheme) }

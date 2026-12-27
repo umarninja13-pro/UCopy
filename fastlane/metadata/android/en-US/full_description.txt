@@ -1,13 +1,16 @@
-U Copy is a fast, beautiful, and completely private offline clipboard manager and notes app for Android.
+U Copy is a fast, beautiful and completely private offline notes, to-do and clipboard manager for Android. It has no internet permission, so your data stays on your device.
 
 Features:
-- 100% Offline & Private
-- Smart Clipboard Listener
-- Markdown Support
-- Custom Widgets
-- 4 Design Modes
-- Import/Export data
-- Recycle Bin (Trash) to recover deleted notes
-- Quick App Shortcuts for notes and to-dos
-- Pin important notes to the top
-- One-tap Paste button that turns your clipboard into a note
+- Private Vault with PIN and fingerprint unlock, locked notes are encrypted
+- On-device AI Co-Pilot to help you organize text
+- Markdown editor with Edit and Preview, tables, code colours and math formulas
+- Tasks tab with checklists and progress
+- Smart Clipboard Listener and one-tap paste
+- 4 design modes: Default, Notebooks, Simple and Sticky
+- Light, Dark, AMOLED, System and Time-based themes
+- Material 3 Expressive look with selectable icon shapes
+- Home screen widgets for notes, to-dos and stickers
+- Labels, pinning, search and Recycle Bin
+- Import from Google Keep, Notion, Evernote, Apple Notes and more
+- Backup, restore and export
+- English and Urdu

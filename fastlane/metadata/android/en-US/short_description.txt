@@ -1,1 +1,1 @@
-Fast, offline, and private clipboard manager & notes app.
+Offline notes, to-dos, clipboard and private Vault with on-device AI Co-Pilot

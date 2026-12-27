@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Lock
@@ -73,7 +72,6 @@ fun NoteInsertMenu(
     var menu by remember { mutableStateOf(false) }
     var showTemplates by remember { mutableStateOf(false) }
     var showPicker by remember { mutableStateOf(false) }
-    val scan = rememberOcrScan(state)
     val leave = rememberLeaveEditor()
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -117,14 +115,6 @@ fun NoteInsertMenu(
                 }
             )
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.ocr_scan)) },
-                leadingIcon = { Icon(Icons.Default.DocumentScanner, contentDescription = null) },
-                onClick = {
-                    menu = false
-                    scan.pick()
-                }
-            )
-            DropdownMenuItem(
                 text = { Text(stringResource(R.string.insert_file)) },
                 leadingIcon = { Icon(Icons.Default.AttachFile, contentDescription = null) },
                 onClick = {
@@ -145,8 +135,6 @@ fun NoteInsertMenu(
             )
         }
     }
-
-    OcrBusy(scan)
 
     if (showTemplates) TemplateSheet(state = state, onDismiss = { showTemplates = false })
 

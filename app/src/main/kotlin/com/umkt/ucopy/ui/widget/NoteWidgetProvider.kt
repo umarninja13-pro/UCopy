@@ -61,8 +61,7 @@ class NoteWidgetProvider : AppWidgetProvider() {
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
                         val repo = ClipRepository(context)
-                        val notes = repo.getAll()
-                        val note = notes.find { it.id == noteId }
+                        val note = repo.getById(noteId)
                         if (note != null) {
                             val updatedTodos = note.todoItems.map { 
                                 if (it.id == todoId) it.copy(isCompleted = !it.isCompleted) else it 
@@ -82,7 +81,7 @@ class NoteWidgetProvider : AppWidgetProvider() {
                 val noteId = intent.getStringExtra("noteId") ?: return
                 CoroutineScope(Dispatchers.IO).launch {
                     val repo = ClipRepository(context)
-                    val note = repo.getAll().find { it.id == noteId }
+                    val note = repo.getById(noteId)
                     if (note != null) {
                         withContext(Dispatchers.Main) {
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -115,7 +114,9 @@ class NoteWidgetProvider : AppWidgetProvider() {
 
                 val repository = ClipRepository(context)
                 val note = repository.getById(noteId)
-                
+                val openJson = note?.let { json.encodeToString(it) }
+                val addJson = json.encodeToString(Clip(id = "", title = "", content = "", timestamp = System.currentTimeMillis()))
+
                 withContext(Dispatchers.Main) {
                     val views = RemoteViews(context.packageName, R.layout.widget_note)
                     if (note != null) {
@@ -147,7 +148,7 @@ class NoteWidgetProvider : AppWidgetProvider() {
                         val blankNote = Clip(id = "", title = "", content = "", timestamp = System.currentTimeMillis())
                         val addIntent = Intent(context, MainActivity::class.java).apply {
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                            putExtra("open_clip", json.encodeToString(blankNote))
+                            putExtra("open_clip", addJson)
                         }
                         val addPending = PendingIntent.getActivity(context, appWidgetId + 200, addIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                         views.setOnClickPendingIntent(R.id.widget_btn_add, addPending)
@@ -155,7 +156,7 @@ class NoteWidgetProvider : AppWidgetProvider() {
                         // Setup Open App Click
                         val openIntent = Intent(context, MainActivity::class.java).apply {
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                            putExtra("open_clip", json.encodeToString(note))
+                            putExtra("open_clip", openJson)
                         }
                         val openPending = PendingIntent.getActivity(context, appWidgetId, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                         views.setOnClickPendingIntent(R.id.widget_title, openPending)

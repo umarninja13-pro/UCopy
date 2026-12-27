@@ -122,7 +122,6 @@ dependencies {
     implementation("io.noties.markwon:html:4.6.2")
     implementation("org.jsoup:jsoup:1.18.3")
     implementation("net.zetetic:sqlcipher-android:4.19.1@aar")
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.27.0")
     implementation(libs.aboutlibraries.compose.m3)
 
     testImplementation(libs.junit)

@@ -18,7 +18,6 @@ val whatsNewSections = listOf(
         WhatsNewKind.NEW,
         R.string.wn_sec_new,
         listOf(
-        WhatsNewItem(R.string.wn_scan_t, R.string.wn_scan_d),
         WhatsNewItem(R.string.wn_vault_t, R.string.wn_vault_d),
         WhatsNewItem(R.string.wn_crypt_t, R.string.wn_crypt_d),
         WhatsNewItem(R.string.wn_tables_t, R.string.wn_tables_d),

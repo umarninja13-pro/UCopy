@@ -463,8 +463,6 @@
     <string name="wn_subtitle">The Expressive update</string>
     <string name="wn_intro">A completely new look, smarter notes and a long list of fixes.</string>
     <string name="wn_sec_new">New features</string>
-    <string name="wn_scan_t">Scan text from images</string>
-    <string name="wn_scan_d">Pick a photo or screenshot and its text is typed into your note. English, Hindi, Urdu and Arabic are detected automatically, offline. Printed text works best.</string>
     <string name="wn_vault_t">Private Vault</string>
     <string name="wn_vault_d">Lock private notes with a PIN or your fingerprint. Vault notes are encrypted.</string>
     <string name="wn_crypt_t">Encrypted storage</string>
@@ -509,7 +507,7 @@
     <string name="wn_fixstrike_t">Strikethrough</string>
     <string name="wn_fixstrike_d">Struck-through text now shows correctly in the reader.</string>
     <string name="wn_fiximport_t">Adding images and files</string>
-    <string name="wn_fiximport_d">Adding an image, file or scanned text no longer opens the keyboard or makes the note jump.</string>
+    <string name="wn_fiximport_d">Adding an image or file no longer opens the keyboard or makes the note jump.</string>
     <string name="whats_new_dismiss">Got it</string>
     <string name="shortcut_todo_short">New To-Do</string>
     <string name="shortcut_todo_long">Create New To-Do List</string>
@@ -549,18 +547,6 @@
     <string name="insert_note_link">Link to a note</string>
     <string name="insert_template">Template</string>
     <string name="insert_image_failed">Could not add the image</string>
-    <string name="ocr_scan">Scan text from image</string>
-    <string name="ocr_lang_title">Text language</string>
-    <string name="ocr_lang_scan">Scan</string>
-    <string name="ocr_lang_cancel">Cancel</string>
-    <string name="ocr_lang_eng">English</string>
-    <string name="ocr_lang_urd">اردو (Urdu)</string>
-    <string name="ocr_lang_hin">हिन्दी (Hindi)</string>
-    <string name="ocr_lang_ara">العربية (Arabic)</string>
-    <string name="ocr_working">Reading text…</string>
-    <string name="ocr_missing">Text scan language data is missing</string>
-    <string name="ocr_empty">No text found in the image</string>
-    <string name="ocr_failed">Could not read text from the image</string>
     <string name="link_search_hint">Search notes</string>
     <string name="note_link_missing">That note no longer exists</string>
     <string name="tpl_title">Templates</string>

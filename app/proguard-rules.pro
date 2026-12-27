@@ -77,5 +77,3 @@
 
 # SQLCipher
 -keep class net.zetetic.database.** { *; }
--keep class ai.onnxruntime.** { *; }
--dontwarn ai.onnxruntime.**

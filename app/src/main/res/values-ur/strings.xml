@@ -429,8 +429,6 @@
     <string name="wn_subtitle">ایکسپریسِو اپڈیٹ</string>
     <string name="wn_intro">بالکل نیا انداز، زیادہ سمجھدار نوٹس اور بہت سی خرابیوں کی درستی۔</string>
     <string name="wn_sec_new">نئی خصوصیات</string>
-    <string name="wn_scan_t">تصویر سے متن نکالیں</string>
-    <string name="wn_scan_d">کوئی تصویر یا اسکرین شاٹ چنیں اور اس کا متن آپ کے نوٹ میں لکھ دیا جائے گا۔ انگریزی، ہندی، اردو اور عربی خود بخود پہچانی جاتی ہیں، انٹرنیٹ کے بغیر۔ چھپا ہوا متن بہتر پڑھا جاتا ہے۔</string>
     <string name="wn_vault_t">نجی والٹ</string>
     <string name="wn_vault_d">نجی نوٹس کو پن یا فنگر پرنٹ سے لاک کریں۔ والٹ کے نوٹس انکرپٹ ہوتے ہیں۔</string>
     <string name="wn_crypt_t">انکرپٹڈ اسٹوریج</string>
@@ -475,7 +473,7 @@
     <string name="wn_fixstrike_t">کٹا ہوا متن</string>
     <string name="wn_fixstrike_d">کٹا ہوا متن اب ریڈر میں درست دکھتا ہے۔</string>
     <string name="wn_fiximport_t">تصویر اور فائل شامل کرنا</string>
-    <string name="wn_fiximport_d">تصویر، فائل یا اسکین شدہ متن شامل کرنے پر اب کی بورڈ نہیں کھلتا اور نوٹ جگہ سے نہیں ہلتا۔</string>
+    <string name="wn_fiximport_d">تصویر یا فائل شامل کرنے پر اب کی بورڈ نہیں کھلتا اور نوٹ جگہ سے نہیں ہلتا۔</string>
     <string name="whats_new_dismiss">ٹھیک ہے</string>
     <string name="paste_note">کلپ بورڈ کو نوٹ کے طور پر پیسٹ کریں</string>
     <string name="paste_empty">کلپ بورڈ خالی ہے</string>
@@ -512,18 +510,6 @@
     <string name="insert_note_link">نوٹ کا لنک</string>
     <string name="insert_template">ٹیمپلیٹ</string>
     <string name="insert_image_failed">تصویر شامل نہیں ہو سکی</string>
-    <string name="ocr_scan">تصویر سے متن نکالیں</string>
-    <string name="ocr_lang_title">متن کی زبان</string>
-    <string name="ocr_lang_scan">اسکین کریں</string>
-    <string name="ocr_lang_cancel">منسوخ کریں</string>
-    <string name="ocr_lang_eng">English (انگریزی)</string>
-    <string name="ocr_lang_urd">اردو</string>
-    <string name="ocr_lang_hin">हिन्दी (ہندی)</string>
-    <string name="ocr_lang_ara">العربية (عربی)</string>
-    <string name="ocr_working">متن پڑھا جا رہا ہے…</string>
-    <string name="ocr_missing">متن اسکین کا زبان ڈیٹا موجود نہیں</string>
-    <string name="ocr_empty">تصویر میں کوئی متن نہیں ملا</string>
-    <string name="ocr_failed">تصویر سے متن نہیں پڑھا جا سکا</string>
     <string name="link_search_hint">نوٹس تلاش کریں</string>
     <string name="note_link_missing">یہ نوٹ اب موجود نہیں</string>
     <string name="tpl_title">ٹیمپلیٹس</string>

@@ -34,6 +34,7 @@ class WidgetTodoFactory(private val context: Context, intent: Intent) : RemoteVi
     private var checkedItems: List<Task> = emptyList()
     private var theme: String = "DARK"
     private var showChecked: Boolean = false
+    private var parsedText: CharSequence? = null
 
     private val markwon by lazy {
         io.noties.markwon.Markwon.builder(context)
@@ -41,12 +42,46 @@ class WidgetTodoFactory(private val context: Context, intent: Intent) : RemoteVi
             .build()
     }
 
+    private var textChunks: List<CharSequence> = emptyList()
+
+    private fun buildChunks(n: Clip): List<CharSequence> {
+        val family = UserPreferences(context).getString("widget_font_family_$appWidgetId", "DEFAULT")
+        val full = if (com.umkt.ucopy.ui.extras.Vault.isSealed(n.content)) com.umkt.ucopy.ui.extras.Vault.MASK else n.content
+        val raw = if (full.length > 20000) full.take(20000) + "…" else full
+        val parsed: CharSequence = try {
+            markwon.toMarkdown(raw)
+        } catch (e: Exception) {
+            SpannableString(raw)
+        }
+        val styled = android.text.SpannableStringBuilder(parsed).apply {
+            setSpan(TypefaceSpan(fontFamilyString(family)), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        val out = ArrayList<CharSequence>()
+        var start = 0
+        val len = styled.length
+        while (start < len) {
+            var end = minOf(start + 400, len)
+            if (end < len) {
+                var nl = -1
+                for (k in end - 1 downTo start) { if (styled[k] == '\n') { nl = k; break } }
+                if (nl >= 0) end = nl + 1
+            }
+            var cut = end
+            if (cut > start && styled[cut - 1] == '\n') cut--
+            out.add(styled.subSequence(start, cut))
+            start = end
+        }
+        if (out.isEmpty()) out.add("")
+        return out
+    }
+
     override fun onCreate() {}
 
     override fun onDataSetChanged() {
         if (noteId != null) {
             val repo = ClipRepository(context)
-            note = runBlocking { repo.getAll().find { it.id == noteId } }
+            note = runBlocking { repo.getById(noteId) }
+            parsedText = null
             note?.let { n ->
                 uncheckedItems = n.todoItems.filter { !it.isCompleted }
                 checkedItems = n.todoItems.filter { it.isCompleted }
@@ -54,6 +89,7 @@ class WidgetTodoFactory(private val context: Context, intent: Intent) : RemoteVi
             val prefs = UserPreferences(context)
             theme = runBlocking { prefs.getStringAsync("widget_theme_$appWidgetId", "DARK") }
             showChecked = runBlocking { prefs.getBooleanAsync("widget_show_checked_$appWidgetId", false) }
+            textChunks = note?.let { if (it.isTodo) emptyList() else buildChunks(it) } ?: emptyList()
         }
     }
 
@@ -61,7 +97,7 @@ class WidgetTodoFactory(private val context: Context, intent: Intent) : RemoteVi
 
     override fun getCount(): Int {
         val n = note ?: return 0
-        if (!n.isTodo) return 1
+        if (!n.isTodo) return textChunks.size.coerceAtLeast(1)
         
         var count = uncheckedItems.size
         if (checkedItems.isNotEmpty()) {
@@ -97,19 +133,7 @@ class WidgetTodoFactory(private val context: Context, intent: Intent) : RemoteVi
 
         if (!n.isTodo) {
             val views = RemoteViews(context.packageName, R.layout.widget_text_item)
-            val rawContent = if (com.umkt.ucopy.ui.extras.Vault.isSealed(n.content)) com.umkt.ucopy.ui.extras.Vault.MASK else n.content
-            
-            val parsedSpanned = try {
-                markwon.toMarkdown(rawContent)
-            } catch (e: Exception) {
-                SpannableString(rawContent)
-            }
-            
-            val contentSpannable = android.text.SpannableStringBuilder(parsedSpanned).apply {
-                setSpan(TypefaceSpan(fontFamilyString(fontFamily)), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-            
-            views.setTextViewText(R.id.text_content, contentSpannable)
+            views.setTextViewText(R.id.text_content, textChunks.getOrElse(position) { "" })
             views.setTextColor(R.id.text_content, if (customBodyColor != 0) customBodyColor else colorInt)
             views.setTextViewTextSize(R.id.text_content, android.util.TypedValue.COMPLEX_UNIT_SP, contentSp)
             return views

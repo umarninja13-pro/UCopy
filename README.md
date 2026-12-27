@@ -66,12 +66,17 @@ The app is designed with **Material 3 Expressive**: rounded panels, cookie-shape
 - **Full-text search** across all notes (Room FTS), plus in-note search.
 - **Auto-save** while you type.
 
+### ✨ AI Co-Pilot (offline)
+- Paste text and organize it with tools such as **Summary**, **Clean up** and **Bullets**.
+- Works **entirely on your device**: no internet needed.
+
 ### ☑️ Tasks
 - A dedicated **Tasks** tab with interactive checklists, drag-and-drop reordering and a progress indicator.
 - To-do **home screen widget** to tick off tasks without opening the app.
 
 ### 🎨 Design and Themes
-- **Four design modes:** Default, Notebooks, List and Task.
+- **Four design modes:** Default, Notebooks, Simple and Sticky.
+- **Card options:** turn Markdown preview, HTML preview and animations on or off.
 - **Midnight colour palette** by default, with optional **Dynamic Color** (Material You) on Android 12+.
 - **Light, Dark, AMOLED, System** and **Time-based** themes.
 - **Icon badge shapes:** choose a cookie shape in Settings and every icon background in the app follows it.
@@ -83,7 +88,7 @@ The app is designed with **Material 3 Expressive**: rounded panels, cookie-shape
 - **Sticker widget:** custom text stickers with fonts, colours and outlines.
 
 ### 📥 Import, 📤 Export and Backup
-- **Import** from Google Keep, Notion, Evernote (ENEX), Apple Notes, TXT, HTML, CSV, JSON and ZIP.
+- **Import** from Google Keep, Notion, Evernote (ENEX), Apple Notes, TXT, HTML, Markdown, CSV, JSON, XML and ZIP.
 - **Export** notes as JSON, ZIP, TXT, HTML, PDF, Markdown, CSV or an **Image (PNG)**. Images in notes are included in PDF, HTML, Markdown and PNG exports.
 - **JSON backup** includes attached images and files (up to 16 MB of embedded files).
 - **Auto backup** and a **Recycle Bin** with an auto-delete timer.
@@ -96,56 +101,23 @@ The app is designed with **Material 3 Expressive**: rounded panels, cookie-shape
 
 ## 📸 Screenshots
 
-> Screenshots are being updated to match the new design.
-
 ### 🎨 Design Modes
-<table align="center">
-  <tr>
-    <td align="center"><img src="screenshots/Default Design.png" width="180" /><br /><sub><b>Default</b></sub></td>
-    <td align="center"><img src="screenshots/Design 2.png" width="180" /><br /><sub><b>Notebooks</b></sub></td>
-    <td align="center"><img src="screenshots/Design 3.png" width="180" /><br /><sub><b>List</b></sub></td>
-    <td align="center"><img src="screenshots/Design 4.png" width="180" /><br /><sub><b>Task</b></sub></td>
-  </tr>
-</table>
+<p align="center"><img src="screenshots/design-modes.png" width="100%" alt="Default, Notebooks, Simple and Sticky designs" /></p>
 
-### ⚡ Core Experience
-<table align="center">
-  <tr>
-    <td align="center"><img src="screenshots/Fab Menu.png" width="180" /><br /><sub><b>Quick Menu</b></sub></td>
-    <td align="center"><img src="screenshots/Search.png" width="180" /><br /><sub><b>Smart Search</b></sub></td>
-    <td align="center"><img src="screenshots/Drawer.png" width="180" /><br /><sub><b>Navigation</b></sub></td>
-    <td align="center"><img src="screenshots/Amoled Mode.png" width="180" /><br /><sub><b>AMOLED Mode</b></sub></td>
-  </tr>
-</table>
+### 📝 Editor and AI Co-Pilot
+<p align="center"><img src="screenshots/editor.png" width="100%" alt="Markdown editing, preview and AI Co-Pilot" /></p>
+
+### 🔒 Vault
+<p align="center"><img src="screenshots/vault.png" width="100%" alt="Vault setup, PIN unlock and private notes" /></p>
+
+### ☑️ Tasks and Widgets
+<p align="center"><img src="screenshots/tasks-widgets.png" width="100%" alt="Tasks tab and note widget" /></p>
 
 ### 🛠️ Data Management
-<table align="center">
-  <tr>
-    <td align="center"><img src="screenshots/Imports.png" width="180" /><br /><sub><b>Import Notes</b></sub></td>
-    <td align="center"><img src="screenshots/Exports.png" width="180" /><br /><sub><b>Export Options</b></sub></td>
-    <td align="center"><img src="screenshots/Backup.png" width="180" /><br /><sub><b>Auto Backup</b></sub></td>
-    <td align="center"><img src="screenshots/Recycle Bin.png" width="180" /><br /><sub><b>Recycle Bin</b></sub></td>
-  </tr>
-</table>
+<p align="center"><img src="screenshots/data.png" width="100%" alt="Import, backup and clipboard listener" /></p>
 
-### 🌈 Customization & Settings
-<table align="center">
-  <tr>
-    <td align="center"><img src="screenshots/Theme.png" width="180" /><br /><sub><b>Themes</b></sub></td>
-    <td align="center"><img src="screenshots/Languages.png" width="180" /><br /><sub><b>Languages</b></sub></td>
-    <td align="center"><img src="screenshots/View Mode.png" width="180" /><br /><sub><b>View Density</b></sub></td>
-    <td align="center"><img src="screenshots/Sort.png" width="180" /><br /><sub><b>Sorting</b></sub></td>
-  </tr>
-</table>
-
-### ✨ More Features
-<table align="center">
-  <tr>
-    <td align="center"><img src="screenshots/Clip Lisner.png" width="180" /><br /><sub><b>Clipboard Listener</b></sub></td>
-    <td align="center"><img src="screenshots/Labels.png" width="180" /><br /><sub><b>Custom Labels</b></sub></td>
-    <td align="center"><img src="screenshots/Design Sheet.png" width="180" /><br /><sub><b>Design Selector</b></sub></td>
-  </tr>
-</table>
+### 🌈 Customization
+<p align="center"><img src="screenshots/personalize.png" width="100%" alt="Design picker, labels, themes and icon shapes" /></p>
 
 ---
 
